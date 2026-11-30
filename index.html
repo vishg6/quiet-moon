@@ -85,7 +85,7 @@
             <span class="ring-sub" id="ring-sub"></span>
           </div>
         </div>
-        <span class="phase-pill" id="phase-pill" data-phase="none">No data yet</span>
+        <button type="button" class="phase-pill" id="phase-pill" data-phase="none" aria-haspopup="dialog" aria-label="What this phase means"><span id="phase-pill-text">No data yet</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor"/></svg></button>
         <p class="headline" id="headline">Log your period to get started.</p>
         <p class="blurb" id="blurb"></p>
         <div class="hero-actions">
@@ -329,7 +329,7 @@
         <h2 class="about-h">Private by design</h2>
         <p>No account, no server, no analytics. Your entries are stored only on this device (<span id="storage-kind">…</span>) and the app is technically blocked from sending data anywhere. Export a backup regularly — if you delete the app or clear browser data, your entries are gone.</p>
         <p><strong>Not medical advice.</strong> Predictions are estimates based on averages. They are not suitable for contraception or diagnosis. Talk to a clinician about anything that worries you.</p>
-        <p class="version">Quiet Moon v1.6.2</p>
+        <p class="version">Quiet Moon v1.6.4</p>
       </div>
     </section>
   </main>
@@ -419,6 +419,21 @@
         <button type="submit" class="btn btn-primary btn-lg" value="save">Log period</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- What the current phase means -->
+  <dialog id="phase-sheet" class="sheet" aria-labelledby="phase-title">
+    <div class="sheet-inner">
+      <div class="grabber" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">Cycle phase</p>
+          <h2 id="phase-title" class="sheet-title">Phase</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+      </header>
+      <div id="phase-body" class="phase-body"></div>
+    </div>
   </dialog>
 
   <!-- Insights charts -->

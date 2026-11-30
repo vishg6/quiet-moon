@@ -2,6 +2,18 @@
 
 *Author: Vishal Gangaram*
 
+## v1.6.4
+
+- Tap the phase under the cycle ring on Today (now with ⓘ) for a popup that
+  explains what the phase means, what you might notice, your dates for it, and
+  where it sits among all the phases.
+
+## v1.6.3
+
+- Reminder cards on Today show the Quiet Moon app icon instead of a bell.
+- All phone notifications use the app icon, with the white moon in the
+  Android status bar.
+
 ## v1.6.2
 
 - Android status-bar notification icon now shows the white moon and droplet

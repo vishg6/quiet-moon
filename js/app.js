@@ -199,7 +199,7 @@ function renderToday() {
     $('#ring-sub').textContent = 'No cycle yet';
     for (const id of ['#ring-period', '#ring-fertile', '#ring-ovulation']) arc($(id), 0, 0);
     marker.setAttribute('hidden', '');
-    pill.textContent = 'Getting started';
+    $('#phase-pill-text').textContent = 'Getting started';
     pill.dataset.phase = 'none';
     $('#headline').textContent = 'Log your first period';
     $('#blurb').textContent = 'Tap “Period started” on its first day. You can also add past periods from the calendar.';
@@ -225,7 +225,7 @@ function renderToday() {
     marker.dataset.phase = status.phase;
     marker.removeAttribute('hidden');
     const ph = PHASES[status.phase];
-    pill.textContent = ph.label;
+    $('#phase-pill-text').textContent = ph.label;
     pill.dataset.phase = status.phase;
 
     let headline;
@@ -531,6 +531,93 @@ function openChart(kind) {
   $('#chart-sheet').scrollTop = 0;
 }
 
+/* ---------- what each phase means ---------- */
+
+const PHASE_INFO = {
+  none: {
+    title: 'Getting started',
+    what: 'Quiet Moon works out which phase of your cycle you’re in from the periods you log. Log your first period (or a few past ones from the calendar) and this will show where you are in your cycle.',
+    notice: [],
+  },
+  menstrual: {
+    title: 'Period',
+    what: 'The lining of the uterus is shed. The first day of your period is day 1 of your cycle. Periods usually last 3–7 days.',
+    notice: ['Cramps or back ache', 'Tiredness or low energy', 'Heavier flow in the first 1–2 days'],
+  },
+  follicular: {
+    title: 'Follicular phase',
+    what: 'From the start of your period until ovulation. Your body is preparing an egg and oestrogen rises, so energy and mood often lift once your period ends. This is the part of the cycle that varies most in length.',
+    notice: ['More energy', 'Brighter mood', 'Clearer skin for some'],
+  },
+  fertile: {
+    title: 'Fertile window',
+    what: 'The days when pregnancy is most likely: about 5 days before ovulation, ovulation day and the day after. Sperm can survive up to around 5 days. These days are estimated from your past cycles, so they can be off by a few days.',
+    notice: ['Clearer, stretchier discharge', 'Higher sex drive for some'],
+  },
+  ovulation: {
+    title: 'Ovulation (estimated)',
+    what: 'An egg is released, roughly 14 days before your next period. This is the most fertile day of your cycle. The app estimates it from your average cycle; it isn’t measured.',
+    notice: ['A mild, one-sided twinge for some', 'Clear, stretchy discharge'],
+  },
+  luteal: {
+    title: 'Luteal phase',
+    what: 'From ovulation until your next period, usually about 12–14 days. Progesterone rises. Towards the end, PMS can appear as hormone levels drop.',
+    notice: ['Bloating or tender breasts', 'Mood changes or irritability', 'Cravings or tiredness'],
+  },
+  due: {
+    title: 'Period expected',
+    what: 'Your period is predicted to start today, based on your average cycle length. It’s normal for it to come a few days earlier or later.',
+    notice: ['PMS symptoms may still be around'],
+  },
+  late: {
+    title: 'Period late',
+    what: 'No period has been logged yet, and it’s later than predicted. Cycles vary with stress, illness, travel, exercise or changes in weight, and an occasional late period is common. If you might be pregnant, or your periods are often very late or stop, talk to a doctor or nurse.',
+    notice: [],
+  },
+};
+
+const PHASE_ORDER = [
+  ['menstrual', 'Period', 'Bleeding; day 1 of your cycle'],
+  ['follicular', 'Follicular', 'Energy rises as your body prepares an egg'],
+  ['fertile', 'Fertile window', 'Most likely days to get pregnant'],
+  ['ovulation', 'Ovulation', 'Egg released, about 14 days before your period'],
+  ['luteal', 'Luteal', 'After ovulation; PMS may appear near the end'],
+];
+
+function phaseDates(phase) {
+  const { status, today: t } = state.derived;
+  if (!status.hasData) return '';
+  const range = (a, b) => fmtRange(a, b);
+  switch (phase) {
+    case 'menstrual': return `Day ${t - status.lastPeriod.start + 1} of your period (logged ${range(status.lastPeriod.start, status.lastPeriod.end)}).`;
+    case 'follicular': return `Your fertile window is expected ${range(status.fertileStart, status.fertileEnd)}.`;
+    case 'fertile': return `Your fertile window: ${range(status.fertileStart, status.fertileEnd)}. Estimated ovulation: ${fmtShort(status.ovulation)}.`;
+    case 'ovulation': return `Estimated ovulation: today. Fertile window: ${range(status.fertileStart, status.fertileEnd)}.`;
+    case 'luteal': return `Your next period is expected around ${fmtShort(status.nextStart)}.`;
+    case 'due': return `Expected today, ${fmtShort(status.nextStart)}.`;
+    case 'late': return `It was expected on ${fmtShort(status.nextStart)}, ${plural(status.daysLate, 'day')} ago.`;
+    default: return '';
+  }
+}
+
+function openPhase() {
+  const { status } = state.derived;
+  const phase = status.hasData ? status.phase : 'none';
+  const info = PHASE_INFO[phase];
+  // "due" and "late" sit at the end of the luteal phase in the list below
+  const current = phase === 'due' || phase === 'late' ? 'luteal' : phase;
+  $('#phase-title').textContent = info.title;
+  const dates = phaseDates(phase);
+  let html = `<p class="phase-what">${esc(info.what)}</p>`;
+  if (dates) html += `<p class="phase-dates" data-phase="${phase}">${esc(dates)}</p>`;
+  if (info.notice.length) html += `<section class="csec"><h3 class="csec-h">You might notice</h3><ul class="phase-notice">${info.notice.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>`;
+  html += `<section class="csec"><h3 class="csec-h">Phases of your cycle</h3><ol class="phase-list">${PHASE_ORDER.map(([id, name, line]) => `<li class="${id === current ? 'is-now' : ''}"><span class="pdot pd-${id}" aria-hidden="true"></span><span class="pl-name">${esc(name)}${id === current ? ' <em>· you are here</em>' : ''}</span><span class="pl-line">${esc(line)}</span></li>`).join('')}</ol></section>`;
+  html += '<p class="phase-foot">General information, not medical advice. Everyone’s cycle is different.</p>';
+  $('#phase-body').innerHTML = html;
+  openSheet($('#phase-sheet'));
+  $('#phase-sheet').scrollTop = 0;
+}
+
 function applyTheme() {
   const t = state.settings.theme;
   const root = document.documentElement;
@@ -569,7 +656,7 @@ function renderReminders() {
   $('#reminders').innerHTML = cards.map((c) => {
     const look = REMINDER_LOOK[c.type];
     return `<div class="rcard ${look.cls}" data-key="${esc(c.key)}">
-      <span class="rcard-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2ZM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <img class="rcard-logo" src="icons/icon.svg" alt="" width="32" height="32">
       <p class="rcard-text">${esc(c.text)}</p>
       <button type="button" class="rcard-act" data-ract="${c.type}">${look.label}</button>
       <button type="button" class="rcard-x" data-dismiss="${esc(c.key)}" aria-label="Dismiss reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
@@ -1132,6 +1219,7 @@ function setupEvents() {
       if (cell) cell.classList.add('pulse');
     }
   };
+  $('#phase-pill').addEventListener('click', openPhase);
   $('#go-period').addEventListener('click', () => goCalendar('period'));
   $('#go-fertile').addEventListener('click', () => goCalendar('fertile'));
   $('#go-ovulation').addEventListener('click', () => goCalendar('ovulation'));

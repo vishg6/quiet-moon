@@ -255,6 +255,29 @@ button { cursor: pointer; }
   font-size: 13px; font-weight: 600;
   background: var(--surface-2); color: var(--muted);
 }
+button.phase-pill { border: 0; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+button.phase-pill svg { width: 15px; height: 15px; opacity: .8; }
+button.phase-pill:active { transform: scale(.97); }
+.phase-body { display: flex; flex-direction: column; gap: 16px; }
+.phase-what { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.phase-dates { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; line-height: 1.45; background: var(--surface-2); color: var(--ink); }
+.phase-dates[data-phase="menstrual"], .phase-dates[data-phase="due"], .phase-dates[data-phase="late"] { background: var(--flow-light); color: var(--on-flow-light); }
+.phase-dates[data-phase="follicular"] { background: var(--lav-soft); color: var(--lav-ink); }
+.phase-dates[data-phase="fertile"], .phase-dates[data-phase="ovulation"] { background: var(--teal-soft); color: var(--teal-ink); }
+.phase-dates[data-phase="luteal"] { background: var(--sun-soft); color: var(--sun-ink); }
+.phase-notice { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--ink); }
+.phase-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.phase-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; }
+.phase-list li + li { border-top: 1px solid var(--line); }
+.phase-list li.is-now { background: var(--surface-2); }
+.pdot { width: 12px; height: 12px; border-radius: 50%; grid-row: 1 / span 2; }
+.pd-menstrual { background: var(--flow-medium); } .pd-follicular { background: var(--lav); }
+.pd-fertile { background: var(--teal-soft); box-shadow: inset 0 0 0 1.5px var(--teal); } .pd-ovulation { background: var(--teal); }
+.pd-luteal { background: var(--sun); }
+.pl-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pl-name em { font-style: normal; font-weight: 500; color: var(--rose-ink); }
+.pl-line { font-size: 13px; color: var(--muted); grid-column: 2; }
+.phase-foot { margin: 0; font-size: 12px; color: var(--muted); }
 .phase-pill[data-phase="none"] { background: color-mix(in srgb, var(--rose) 10%, transparent); color: var(--rose); font-weight: 500; }
 .phase-pill[data-phase="menstrual"], .phase-pill[data-phase="due"], .phase-pill[data-phase="late"] { background: var(--rose-soft); color: var(--rose-ink); }
 .phase-pill[data-phase="follicular"] { background: var(--lav-soft); color: var(--lav-ink); }
@@ -381,16 +404,15 @@ button.stat:active { transform: scale(.97); }
   padding: 10px 8px 10px 12px; border-radius: var(--radius-lg); border: 1px solid transparent;
   background: var(--surface-2); color: var(--ink);
 }
-.rcard-ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); }
-.rcard-ico svg { width: 18px; height: 18px; }
+.rcard-logo { width: 32px; height: 32px; border-radius: 8px; flex: none; display: block; }
 .rcard-text { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 500; min-width: 0; }
 .rcard-act { border: 0; border-radius: 999px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; background: var(--surface); color: var(--ink); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line); }
 .rcard-x { border: 0; background: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: 50%; }
 .rcard-x svg { width: 18px; height: 18px; }
-.r-period { background: var(--flow-light); color: var(--on-flow-light); } .r-period .rcard-ico { color: var(--flow-heavy); }
-.r-fertile { background: var(--teal-soft); color: var(--teal-ink); } .r-fertile .rcard-ico { color: var(--teal); }
-.r-pms { background: var(--lav-soft); color: var(--lav-ink); } .r-pms .rcard-ico { color: var(--symptom); }
-.r-log { background: var(--sun-soft); color: var(--ink); } .r-log .rcard-ico { color: var(--mood-ink, var(--sun-ink)); }
+.r-period { background: var(--flow-light); color: var(--on-flow-light); } 
+.r-fertile { background: var(--teal-soft); color: var(--teal-ink); }
+.r-pms { background: var(--lav-soft); color: var(--lav-ink); }
+.r-log { background: var(--sun-soft); color: var(--ink); }
 
 .switch {
   appearance: none; -webkit-appearance: none; flex: none; margin: 0;
